@@ -1,0 +1,803 @@
+import type { CameraPreset, CockpitItem, CockpitTelemetry } from '../types';
+
+/**
+ * 3D Camera presets for moving smoothly between A380 flight deck zones.
+ * Coordinate system:
+ *   +X = First Officer (right), -X = Captain (left)
+ *   +Y = Up (floor at 0, seat eye-height ~1.48, overhead ~2.32)
+ *   -Z = Forward toward nose/windscreen, +Z = Aft toward cockpit door
+ */
+export const CAMERA_PRESETS: CameraPreset[] = [
+  {
+    id: 'overview',
+    label: 'Flight Deck Overview',
+    shortLabel: 'Overview',
+    description: 'Wide view across the twin seats, glareshield, 8 large glass displays, pedestal, and overhead.',
+    position: [0, 1.92, 2.38],
+    target: [0, 1.05, -1.05],
+  },
+  {
+    id: 'captain',
+    label: "Captain's Seat",
+    shortLabel: 'Captain',
+    description: 'Left-seat perspective with left-hand sidestick, PFD, ND, and outer EFB.',
+    position: [-0.88, 1.54, 0.72],
+    target: [-0.72, 1.12, -1.25],
+  },
+  {
+    id: 'fo',
+    label: "First Officer's Seat",
+    shortLabel: 'First Officer',
+    description: 'Right-seat perspective with right-hand sidestick, PFD, ND, and comms access.',
+    position: [0.88, 1.54, 0.72],
+    target: [0.72, 1.12, -1.25],
+  },
+  {
+    id: 'glareshield',
+    label: 'Glareshield & FCU',
+    shortLabel: 'Glareshield',
+    description: 'Autoflight control unit (speed, heading, altitude, VS) and master warning/caution panels.',
+    position: [0, 1.48, -0.18],
+    target: [0, 1.24, -1.3],
+  },
+  {
+    id: 'mip',
+    label: 'Main Instrument Panel',
+    shortLabel: 'Main Panel',
+    description: 'The iconic A380 glass deck: PFDs, NDs, standby ISIS, 4-engine EWD, System Display, and gear lever.',
+    position: [0, 1.28, 0.16],
+    target: [0, 0.96, -1.36],
+  },
+  {
+    id: 'throttle',
+    label: 'Throttle Quadrant',
+    shortLabel: 'Throttle',
+    description: 'Four-engine thrust levers, speedbrake lever, flaps lever, parking brake, and engine master switches.',
+    position: [0.02, 1.24, 0.42],
+    target: [0, 0.66, -0.68],
+  },
+  {
+    id: 'pedestal',
+    label: 'Center Pedestal',
+    shortLabel: 'Pedestal',
+    description: 'Multi-Function Displays (MFDs/KCCU), radio panels, transponder, and thrust trim console.',
+    position: [0, 1.28, 0.98],
+    target: [0, 0.62, -0.35],
+  },
+  {
+    id: 'overhead',
+    label: 'Overhead Panel',
+    shortLabel: 'Overhead',
+    description: 'Electrical, fuel, hydraulics, air conditioning packs, APU, anti-ice, and exterior lighting.',
+    position: [0, 1.42, 0.46],
+    target: [0, 2.28, -0.58],
+  },
+];
+
+export const INITIAL_TELEMETRY: Record<CockpitTelemetry['phase'], CockpitTelemetry> = {
+  ground: {
+    phase: 'ground',
+    iasKts: 0,
+    mach: 0,
+    altitudeFt: 125,
+    targetAltFt: 10000,
+    headingDeg: 270,
+    targetHdgDeg: 270,
+    vsFpm: 0,
+    pitchDeg: 0,
+    bankDeg: 0,
+    n1Percent: [22.1, 22.0, 22.2, 22.1],
+    egtC: [412, 415, 410, 414],
+    fuelKg: 142000,
+    qnhHpa: 1013,
+    oatC: 19,
+    windDirDeg: 260,
+    windKts: 8,
+    autopilotOn: false,
+    autothrustOn: false,
+    flightDirectorOn: true,
+    gearDown: true,
+    flapsSetting: '1',
+    speedbrakeArmed: false,
+    parkingBrake: true,
+    seatbeltSign: true,
+    strobeLights: false,
+    landingLights: false,
+    navLights: true,
+    apuMaster: true,
+    apuBleed: true,
+    batteriesOn: true,
+    genAuto: true,
+    hydAuto: true,
+    fuelPumpsOn: true,
+    packsOn: true,
+    antiIceOn: false,
+    masterWarning: false,
+    masterCaution: false,
+  },
+  approach: {
+    phase: 'approach',
+    iasKts: 146,
+    mach: 0.24,
+    altitudeFt: 2450,
+    targetAltFt: 2000,
+    headingDeg: 274,
+    targetHdgDeg: 270,
+    vsFpm: -720,
+    pitchDeg: 2.5,
+    bankDeg: -3.2,
+    n1Percent: [56.4, 56.1, 56.8, 56.2],
+    egtC: [568, 571, 565, 569],
+    fuelKg: 38400,
+    qnhHpa: 1009,
+    oatC: 14,
+    windDirDeg: 310,
+    windKts: 14,
+    autopilotOn: true,
+    autothrustOn: true,
+    flightDirectorOn: true,
+    gearDown: true,
+    flapsSetting: '3',
+    speedbrakeArmed: true,
+    parkingBrake: false,
+    seatbeltSign: true,
+    strobeLights: true,
+    landingLights: true,
+    navLights: true,
+    apuMaster: false,
+    apuBleed: false,
+    batteriesOn: true,
+    genAuto: true,
+    hydAuto: true,
+    fuelPumpsOn: true,
+    packsOn: true,
+    antiIceOn: false,
+    masterWarning: false,
+    masterCaution: false,
+  },
+  cruise: {
+    phase: 'cruise',
+    iasKts: 282,
+    mach: 0.85,
+    altitudeFt: 39000,
+    targetAltFt: 39000,
+    headingDeg: 62,
+    targetHdgDeg: 62,
+    vsFpm: 0,
+    pitchDeg: 2.1,
+    bankDeg: 0,
+    n1Percent: [84.6, 84.3, 84.9, 84.5],
+    egtC: [748, 752, 744, 750],
+    fuelKg: 94600,
+    qnhHpa: 1013,
+    oatC: -56,
+    windDirDeg: 285,
+    windKts: 58,
+    autopilotOn: true,
+    autothrustOn: true,
+    flightDirectorOn: true,
+    gearDown: false,
+    flapsSetting: 'UP',
+    speedbrakeArmed: false,
+    parkingBrake: false,
+    seatbeltSign: false,
+    strobeLights: true,
+    landingLights: false,
+    navLights: true,
+    apuMaster: false,
+    apuBleed: false,
+    batteriesOn: true,
+    genAuto: true,
+    hydAuto: true,
+    fuelPumpsOn: true,
+    packsOn: true,
+    antiIceOn: false,
+    masterWarning: false,
+    masterCaution: false,
+  },
+};
+
+export const COCKPIT_ITEMS: CockpitItem[] = [
+  /* ── Captain & FO Stations ── */
+  {
+    id: 'capt-sidestick',
+    name: "Captain's Sidestick",
+    shortLabel: 'Capt Sidestick',
+    zone: 'captain',
+    category: 'flight-control',
+    purpose: 'Primary manual pitch and roll input for the Pilot Flying sitting in the left seat.',
+    principle:
+      'In Airbus fly-by-wire jets, sidesticks send digital signals to flight-control computers rather than pulling mechanical cables. Deflecting the stick commands a smooth roll rate or load factor while computers help keep the aircraft inside safe envelopes.',
+    slangTermId: 'sidestick',
+    tarushiTip:
+      'Left-hand finesse! Don’t death-grip it—fly it with gentle wrist nudges like a soft jump-shot release.',
+    illustrativeNote: 'Educational summary only; not a flight-control training device.',
+    sourceIds: ['skybrary', 'airbus_public'],
+  },
+  {
+    id: 'fo-sidestick',
+    name: "First Officer's Sidestick",
+    shortLabel: 'FO Sidestick',
+    zone: 'fo',
+    category: 'flight-control',
+    purpose: 'Mirror flight-control stick on the right side for the First Officer.',
+    principle:
+      'Both sidesticks are electronically coupled to the flight-control computers. Normal crew coordination designates one pilot as Pilot Flying (PF) and the other as Pilot Monitoring (PM) so inputs stay clear and unambiguous.',
+    slangTermId: 'crm',
+    tarushiTip:
+      'Clear callouts ("I have control" / "You have control") are the pick-and-roll of two-pilot flying—zero double-teams!',
+    sourceIds: ['skybrary'],
+  },
+  {
+    id: 'capt-oans-efb',
+    name: 'Captain Side Display / OANS',
+    shortLabel: 'Capt EFB / OANS',
+    zone: 'captain',
+    category: 'display',
+    purpose: 'Outboard screen supporting airport moving maps, taxi charts, and electronic flight-bag documents.',
+    principle:
+      'The A380 was designed with dedicated side screens for Onboard Airport Navigation System (OANS) maps so crews can safely taxi a massive wingspan through complex hubs without losing situational awareness.',
+    slangTermId: 'heavy',
+    tarushiTip:
+      'With an ~80 m wingspan (illustrative public spec), you’re driving a widebody bus down tight alleys. That airport map is pure gold!',
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'fo-efb',
+    name: 'First Officer EFB Display',
+    shortLabel: 'FO EFB',
+    zone: 'fo',
+    category: 'display',
+    purpose: 'Electronic Flight Bag display for charts, weather briefings, and performance tools.',
+    principle:
+      'Digital flight-bag screens replace heavy binders of paper charts with searchable airport diagrams, approach plates, and live weather summaries.',
+    slangTermId: 'metar',
+    tarushiTip:
+      'Back in the day, pilots lugged massive chart bags that weighed as much as a gym duffel. Thank goodness for glass screens!',
+    sourceIds: ['faa_phak'],
+  },
+
+  /* ── Main Instrument Panel ── */
+  {
+    id: 'capt-pfd',
+    name: "Captain's Primary Flight Display (PFD)",
+    shortLabel: 'Capt PFD',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Shows attitude, airspeed, altitude, vertical speed, heading, and active flight modes in one glance.',
+    principle:
+      'Replaces six traditional analog dials with a unified artificial horizon flanked by scrolling speed (left) and altitude (right) tapes. The top row (Flight Mode Annunciator) tells you exactly what the automation is doing.',
+    slangTermId: 'pfd',
+    tarushiTip:
+      'If you ever feel busy, come right back to the PFD. Attitude, speed, altitude, vertical speed—it’s your scoreboard!',
+    readout: (t) => ({
+      label: 'IAS / ALT',
+      value: `${Math.round(t.iasKts)} kt · ${Math.round(t.altitudeFt).toLocaleString()} ft`,
+      status: 'active',
+    }),
+    illustrativeNote: 'Values shown are simulated for education.',
+    sourceIds: ['faa_phak', 'skybrary'],
+  },
+  {
+    id: 'fo-pfd',
+    name: "First Officer's Primary Flight Display (PFD)",
+    shortLabel: 'FO PFD',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Independent primary attitude, speed, altitude, and mode display for the right seat.',
+    principle:
+      'Powered and fed via independent data sources so each pilot can continuously cross-check the other’s flight path information for discrepancies.',
+    slangTermId: 'pfd',
+    tarushiTip:
+      'Two separate displays cross-checking each other? That’s built-in defense against a bad sensor ruining your day.',
+    readout: (t) => ({
+      label: 'PITCH / BANK',
+      value: `${t.pitchDeg >= 0 ? '+' : ''}${t.pitchDeg.toFixed(1)}° / ${t.bankDeg.toFixed(1)}°`,
+      status: 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'capt-nd',
+    name: "Captain's Navigation Display (ND)",
+    shortLabel: 'Capt ND',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Displays heading, planned route waypoints, wind vector, traffic, and weather overlays.',
+    principle:
+      'Combines inertial/GPS position data with navigation databases so the crew sees a real-time bird’s-eye map of where the aircraft is tracking versus where the wind is pushing it.',
+    slangTermId: 'nd',
+    tarushiTip:
+      'Check that little wind arrow in the corner—knowing where the crosswind comes from helps you play smart defense!',
+    readout: (t) => ({
+      label: 'HDG / WIND',
+      value: `${String(Math.round(t.headingDeg)).padStart(3, '0')}° · ${t.windDirDeg}°/${t.windKts}kt`,
+      status: 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'fo-nd',
+    name: "First Officer's Navigation Display (ND)",
+    shortLabel: 'FO ND',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Right-seat moving map that can display a different range or weather overlay than the captain’s.',
+    principle:
+      'Pilots commonly split ranges—one zoomed in close to watch final track or weather cells, the other zoomed out to scan the bigger route picture.',
+    slangTermId: 'nd',
+    tarushiTip:
+      'One guard watching the ball, one scanning the whole court. Split ND ranges are brilliant teamwork.',
+    readout: (t) => ({
+      label: 'MACH / OAT',
+      value: `M ${t.mach.toFixed(2)} · ${t.oatC}°C`,
+      status: 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'ewd',
+    name: 'Engine / Warning Display (EWD)',
+    shortLabel: 'EWD (4-Eng)',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Shows thrust (N1), exhaust temperature (EGT), fuel total, and centralized caution/status messages for all 4 engines.',
+    principle:
+      'Part of Airbus’s ECAM design: instead of hunting across dozens of tiny engine dials, one crisp vertical screen lines up all four high-bypass turbofans side by side and surfaces alerts immediately.',
+    slangTermId: 'ecam',
+    tarushiTip:
+      'Four big fans lined up like a starting lineup! If one falls out of sync, your eyes catch it in half a second.',
+    readout: (t) => ({
+      label: 'ENG 1–4 N1',
+      value: t.n1Percent.map((n) => n.toFixed(0)).join(' / ') + '%',
+      status: t.n1Percent.some((n) => n > 92) ? 'caution' : 'active',
+    }),
+    illustrativeNote: 'Engine N1/EGT readouts are illustrative approximations only.',
+    sourceIds: ['airbus_public', 'skybrary'],
+  },
+  {
+    id: 'sd',
+    name: 'System Display (SD)',
+    shortLabel: 'System Display',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Displays live schematic pages for electrics, hydraulics, fuel balance, bleed air, doors, and flight controls.',
+    principle:
+      'Context-sensitive switching means crews see the schematic relevant to the current flight phase (e.g., wheels page near approach, cruise summary aloft) or manually select any page.',
+    slangTermId: 'magic-smoke',
+    tarushiTip:
+      'Keeping an eye on the electrical and hydraulic schematics is how we keep the magic smoke peacefully locked inside its boxes!',
+    readout: (t) => ({
+      label: 'FOB (Fuel)',
+      value: `${(t.fuelKg / 1000).toFixed(1)} t`,
+      status: 'normal',
+    }),
+    illustrativeNote: 'Illustrative schematic values only.',
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'isis',
+    name: 'Standby Instrument (ISIS)',
+    shortLabel: 'ISIS Standby',
+    zone: 'mip',
+    category: 'display',
+    purpose: 'Compact independent backup display showing attitude, airspeed, altitude, and pressure setting.',
+    principle:
+      'Even if the primary display computers fail, the Integrated Standby Instrument System stays powered by dedicated backup sources so pilots retain essential attitude and height cues.',
+    slangTermId: 'qnh',
+    tarushiTip:
+      'Every great team has a rock-solid sixth player off the bench. Small screen, massive reliability!',
+    readout: (t) => ({
+      label: 'QNH',
+      value: `${t.qnhHpa} hPa`,
+      status: 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'gear-lever',
+    name: 'Landing Gear Lever & Lights',
+    shortLabel: 'Gear Lever',
+    zone: 'mip',
+    category: 'flight-control',
+    purpose: 'Raises or lowers the massive 22-wheel landing gear assembly with three-green lock indicators.',
+    principle:
+      'Redundant hydraulic actuators unlock, extend, and mechanically lock the nose, wing, and body gear bogies. Green indicators confirm gear is down and locked before touchdown.',
+    slangTermId: 'gear-down-welcome',
+    tarushiTip:
+      'Click it to toggle! Three green lights means it’s locked tight—gear down and welcome!',
+    toggleKey: 'gearDown',
+    toggleLabel: 'Toggle Landing Gear (Sim)',
+    readout: (t) => ({
+      label: 'GEAR',
+      value: t.gearDown ? 'DOWN & LOCKED' : 'UP & STOWED',
+      status: t.gearDown ? 'active' : 'normal',
+    }),
+    sourceIds: ['airbus_public'],
+  },
+
+  /* ── Glareshield / FCU ── */
+  {
+    id: 'fcu-panel',
+    name: 'Flight Control Unit (FCU)',
+    shortLabel: 'FCU Autopilot',
+    zone: 'glareshield',
+    category: 'automation',
+    purpose: 'Central glareshield interface for selecting speed, heading, altitude, and vertical speed targets.',
+    principle:
+      'Follows the classic Airbus philosophy: push knobs for "managed" (FMS-driven) mode, pull knobs for "selected" (pilot-dialed) mode. Always verify the result on the PFD top bar.',
+    slangTermId: 'fcu',
+    tarushiTip:
+      'Push = "I trust the playbook," Pull = "Run my audible!" One of the coolest design philosophies in aviation.',
+    readout: (t) => ({
+      label: 'SEL ALT / HDG',
+      value: `${t.targetAltFt.toLocaleString()} ft · ${String(t.targetHdgDeg).padStart(3, '0')}°`,
+      status: 'active',
+    }),
+    sourceIds: ['skybrary'],
+  },
+  {
+    id: 'ap-engage',
+    name: 'Autopilot Engage Buttons (AP1 / AP2)',
+    shortLabel: 'AP1 / AP2',
+    zone: 'glareshield',
+    category: 'automation',
+    purpose: 'Engages or disengages the autopilot computers that hold pitch, roll, altitude, and lateral track.',
+    principle:
+      'Autopilot reduces repetitive workload on long-haul sectors (keeping pilots fresh and sharp for big decisions), though pilots continuously monitor and stay ready to fly manually.',
+    slangTermId: 'fly-by-wire',
+    tarushiTip:
+      'Autopilot is an awesome assistant, never the head coach. You always verify what mode it’s commanding!',
+    toggleKey: 'autopilotOn',
+    toggleLabel: 'Toggle Autopilot (Sim)',
+    readout: (t) => ({
+      label: 'AUTOPILOT',
+      value: t.autopilotOn ? 'ENGAGED' : 'OFF (MANUAL)',
+      status: t.autopilotOn ? 'active' : 'caution',
+    }),
+    sourceIds: ['skybrary'],
+  },
+  {
+    id: 'athr-button',
+    name: 'Autothrust Button (A/THR)',
+    shortLabel: 'A/THR',
+    zone: 'glareshield',
+    category: 'automation',
+    purpose: 'Arms or engages automatic thrust control across all four engines.',
+    principle:
+      'Coordinates engine power with the selected speed or vertical profile so the jet smoothly balances energy during climb, cruise, and approach.',
+    slangTermId: 'autothrust',
+    tarushiTip:
+      'When A/THR is active, those thrust levers don’t even motor around like some jets—the computer quietly handles the gas pedal.',
+    toggleKey: 'autothrustOn',
+    toggleLabel: 'Toggle Autothrust (Sim)',
+    readout: (t) => ({
+      label: 'A/THR',
+      value: t.autothrustOn ? 'ACTIVE' : 'OFF',
+      status: t.autothrustOn ? 'active' : 'normal',
+    }),
+    sourceIds: ['skybrary'],
+  },
+  {
+    id: 'master-warn',
+    name: 'Master Warning / Caution Glareshield',
+    shortLabel: 'Master Warn',
+    zone: 'glareshield',
+    category: 'warning',
+    purpose: 'Eye-level red (Warning) and amber (Caution) annunciators alerting crews to abnormal states.',
+    principle:
+      'Color coding reflects urgency: amber signals an abnormal condition needing awareness/action soon; red signals an urgent issue requiring immediate crew attention.',
+    slangTermId: 'magic-smoke',
+    tarushiTip:
+      'Click to test the alert flash! In real flying, crews cancel the chime calmly, read the EWD, and fly the airplane first.',
+    toggleKey: 'masterCaution',
+    toggleLabel: 'Test Master Caution (Sim)',
+    readout: (t) => ({
+      label: 'ANNUNCIATOR',
+      value: t.masterWarning ? 'WARNING' : t.masterCaution ? 'CAUTION' : 'CLEAR',
+      status: t.masterWarning || t.masterCaution ? 'caution' : 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'efis-cp',
+    name: 'EFIS Control Panel (Baro / Range)',
+    shortLabel: 'EFIS Panel',
+    zone: 'glareshield',
+    category: 'avionics',
+    purpose: 'Controls Flight Director bars, altimeter QNH pressure setting, and Navigation Display range/overlays.',
+    principle:
+      'Quick eye-level switches let pilots toggle weather radar, airports, waypoints, and standard pressure (1013 hPa) without looking down at the pedestal.',
+    slangTermId: 'qnh',
+    tarushiTip:
+      'Flight Director crosshairs are like GPS lane lines on the windshield—keep the little plane tucked right on them.',
+    toggleKey: 'flightDirectorOn',
+    toggleLabel: 'Toggle Flight Director (Sim)',
+    readout: (t) => ({
+      label: 'FD / QNH',
+      value: `${t.flightDirectorOn ? 'ON' : 'OFF'} · ${t.qnhHpa} hPa`,
+      status: t.flightDirectorOn ? 'active' : 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+
+  /* ── Throttle Quadrant ── */
+  {
+    id: 'thrust-levers',
+    name: 'Four-Engine Thrust Levers',
+    shortLabel: 'Thrust Levers 1–4',
+    zone: 'throttle',
+    category: 'propulsion',
+    purpose: 'Command thrust across engines 1, 2, 3, and 4 using mechanical detents (IDLE, CL, FLX/MCT, TOGA) plus reverse thrust.',
+    principle:
+      'Unlike non-detent levers, Airbus thrust levers sit in clearly gated notches. Selecting Climb (CL) hands fine modulation to Autothrust; pushing fully forward commands maximum go-around thrust (TOGA).',
+    slangTermId: 'go-around',
+    tarushiTip:
+      'Four massive levers—one for each turbofan hanging under those swept wings. And if you ever hear "GO AROUND," push ’em right to TOGA!',
+    readout: (t) => ({
+      label: 'AVG N1',
+      value: `${(t.n1Percent.reduce((a, b) => a + b, 0) / 4).toFixed(1)}%`,
+      status: 'active',
+    }),
+    illustrativeNote: 'Detent names are general Airbus public concepts; not operating procedures.',
+    sourceIds: ['airbus_public', 'nasa_aero'],
+  },
+  {
+    id: 'speedbrake',
+    name: 'Speedbrake / Ground Spoiler Lever',
+    shortLabel: 'Speedbrake',
+    zone: 'throttle',
+    category: 'flight-control',
+    purpose: 'Deploys top-wing spoiler panels in flight to add drag or on touchdown to dump lift and improve braking.',
+    principle:
+      'Disrupting smooth airflow over the wing decreases lift and raises drag. That helps pilots descend faster without accelerating during a steep "slam dunk" approach, and plants weight firmly onto the wheels at landing.',
+    slangTermId: 'slam-dunk',
+    tarushiTip:
+      'Total lifesaver when ATC keeps you high until late—arm it before landing so the wing stops flying the second the wheels kiss pavement.',
+    toggleKey: 'speedbrakeArmed',
+    toggleLabel: 'Arm/Disarm Speedbrakes (Sim)',
+    readout: (t) => ({
+      label: 'SPD BRK',
+      value: t.speedbrakeArmed ? 'ARMED' : 'RETRACTED',
+      status: t.speedbrakeArmed ? 'active' : 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'flaps-lever',
+    name: 'Flaps / Slats Lever',
+    shortLabel: 'Flaps Lever',
+    zone: 'throttle',
+    category: 'flight-control',
+    purpose: 'Extends leading-edge slats and trailing-edge flaps to boost lift at slower takeoff and landing speeds.',
+    principle:
+      'Increasing wing camber and effective surface area lets a giant heavy aircraft fly safely much slower near the runway while keeping a steep, clear sight picture.',
+    slangTermId: 'flare',
+    tarushiTip:
+      'Flaps reshape the wing into a giant basketball rebound catch-net—more lift, lower landing speed, way less runway needed!',
+    readout: (t) => ({
+      label: 'FLAPS',
+      value: `CONF ${t.flapsSetting}`,
+      status: t.flapsSetting === 'UP' ? 'normal' : 'active',
+    }),
+    sourceIds: ['nasa_aero', 'faa_phak'],
+  },
+  {
+    id: 'parking-brake',
+    name: 'Parking Brake Selector',
+    shortLabel: 'Park Brake',
+    zone: 'throttle',
+    category: 'flight-control',
+    purpose: 'Holds hydraulic/accumulator brake pressure on the main wheels when parked at the gate.',
+    principle:
+      'Keeps the aircraft stationary before pushback tug connection and after arrival until wheel chocks are placed by the ground crew.',
+    slangTermId: 'pax',
+    tarushiTip:
+      'Simple rule: make sure the tug is hooked up and the chocks are out before releasing—nobody wants a surprise roll at the gate!',
+    toggleKey: 'parkingBrake',
+    toggleLabel: 'Toggle Parking Brake (Sim)',
+    readout: (t) => ({
+      label: 'PARK BRK',
+      value: t.parkingBrake ? 'SET' : 'RELEASED',
+      status: t.parkingBrake ? 'caution' : 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+
+  /* ── Pedestal ── */
+  {
+    id: 'mfd-left',
+    name: 'Multi-Function Display & KCCU (Left)',
+    shortLabel: 'Capt MFD / FMS',
+    zone: 'pedestal',
+    category: 'automation',
+    purpose: 'Keyboard/Cursor Control Unit interface into the Flight Management System for routes, fuel planning, and radio tuning.',
+    principle:
+      'One of the A380’s big upgrades over older airliners: interactive menus controlled with a trackball cursor right beside a compact keyboard, like a ruggedized aviation workstation.',
+    slangTermId: 'nd',
+    tarushiTip:
+      'Think of the FMS as your smart trip planner—it turns waypoints, winds, and aircraft weight into the smooth magenta line on the ND.',
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'rmp-panel',
+    name: 'Radio Management Panel (RMP)',
+    shortLabel: 'Radio / VHF',
+    zone: 'pedestal',
+    category: 'comms',
+    purpose: 'Tunes active and standby VHF/HF voice frequencies to communicate with ATC, ground, and airline ops.',
+    principle:
+      'Dual-frequency staging lets pilots dial the next controller’s frequency into standby, then swap cleanly with one button press to avoid losing contact.',
+    slangTermId: 'roger-wilco',
+    tarushiTip:
+      'Pro tip: say "Wilco" for "will comply" and "Roger" only for "message received." Keep the frequency crisp!',
+    sourceIds: ['faa_aim'],
+  },
+  {
+    id: 'transponder',
+    name: 'ATC Transponder Panel',
+    shortLabel: 'Transponder',
+    zone: 'pedestal',
+    category: 'comms',
+    purpose: 'Broadcasts the aircraft’s assigned 4-digit squawk code, pressure altitude, and identity to ATC radar.',
+    principle:
+      'Secondary surveillance radar interrogates the transponder and receives a clean digital tag—eliminating guesswork in crowded terminal skies.',
+    slangTermId: 'squawk',
+    tarushiTip:
+      'When ATC says "Squawk 4215," they’re pinning a glowing jersey number onto your blip on their radar screen!',
+    sourceIds: ['faa_aim'],
+  },
+
+  /* ── Overhead Panel ── */
+  {
+    id: 'ovh-elec',
+    name: 'Electrical Power Panel (BAT / GEN)',
+    shortLabel: 'Electrical',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Manages batteries, engine-driven AC generators, external ground power, and emergency bus ties.',
+    principle:
+      'Redundant electrical buses isolate faults automatically so losing one generator doesn’t blank out essential avionics or lighting.',
+    slangTermId: 'magic-smoke',
+    tarushiTip:
+      'A380 has layers of backup power so even if a bus trips, critical displays stay alive and the magic smoke stays sealed tight.',
+    toggleKey: 'batteriesOn',
+    toggleLabel: 'Toggle Main Batteries (Sim)',
+    readout: (t) => ({
+      label: 'BAT / GEN',
+      value: `${t.batteriesOn ? 'BAT ON' : 'BAT OFF'} · ${t.genAuto ? 'GEN AUTO' : 'GEN MAN'}`,
+      status: t.batteriesOn && t.genAuto ? 'active' : 'caution',
+    }),
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'ovh-hyd',
+    name: 'Hydraulics Control Panel',
+    shortLabel: 'Hydraulics',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Monitors and controls pressurized hydraulic circuits powering flight controls, brakes, and landing gear.',
+    principle:
+      'The A380 introduced a higher-pressure hydraulic architecture combined with electro-hydrostatic backup actuators to save weight while maintaining triple-redundant safety.',
+    slangTermId: 'fly-by-wire',
+    tarushiTip:
+      'Hydraulics are the muscles behind those massive control surfaces—think pressurized fluid giving you superhuman strength.',
+    toggleKey: 'hydAuto',
+    toggleLabel: 'Toggle HYD Auto (Sim)',
+    readout: (t) => ({
+      label: 'HYD SYS',
+      value: t.hydAuto ? 'AUTO / PRESSURIZED' : 'ISOLATED',
+      status: t.hydAuto ? 'active' : 'caution',
+    }),
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'ovh-fuel',
+    name: 'Fuel Pumps & Crossfeed Panel',
+    shortLabel: 'Fuel System',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Distributes jet fuel from wing tanks to the four engines and manages center-of-gravity trim.',
+    principle:
+      'Because a long-haul jet carries huge fuel mass, pumping fuel smartly across inner, outer, and trim tanks keeps the aircraft balanced and reduces drag.',
+    slangTermId: 'dog-house',
+    tarushiTip:
+      'Fuel balancing is basically smart weight distribution—keep the center of gravity sweet so the jet flies with less drag and better range.',
+    toggleKey: 'fuelPumpsOn',
+    toggleLabel: 'Toggle Fuel Pumps (Sim)',
+    readout: (t) => ({
+      label: 'PUMPS / FOB',
+      value: `${t.fuelPumpsOn ? 'ON' : 'OFF'} · ${(t.fuelKg / 1000).toFixed(1)} t`,
+      status: t.fuelPumpsOn ? 'active' : 'caution',
+    }),
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'ovh-air',
+    name: 'Air Conditioning / Packs & Pressurization',
+    shortLabel: 'Air / Packs',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Controls cabin temperature, fresh airflow, and pressurization so pax stay comfortable at high altitude.',
+    principle:
+      'Pressurized engine bleed air passes through air-conditioning packs (heat exchangers and cooling turbines) before feeding both decks at a comfortable cabin altitude.',
+    slangTermId: 'pax',
+    tarushiTip:
+      'At 39,000 ft it’s roughly -56 °C outside! Packs keep hundreds of pax cozy in shirtsleeves with fresh circulating air.',
+    toggleKey: 'packsOn',
+    toggleLabel: 'Toggle Packs (Sim)',
+    readout: (t) => ({
+      label: 'PACKS 1 & 2',
+      value: t.packsOn ? 'FLOW NORM' : 'OFF',
+      status: t.packsOn ? 'active' : 'caution',
+    }),
+    sourceIds: ['faa_phak', 'airbus_public'],
+  },
+  {
+    id: 'ovh-apu',
+    name: 'APU Master & Bleed Switches',
+    shortLabel: 'APU',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Starts the tail-mounted Auxiliary Power Unit to supply electricity and air while main engines are off.',
+    principle:
+      'A miniature jet turbine in the tail cone makes the aircraft self-sufficient at remote stands and provides starting air pressure for the four huge turbofans.',
+    slangTermId: 'apu',
+    tarushiTip:
+      'The quiet MVP hiding in the tail! Once the big engines are running, crews usually shut the APU down to save fuel.',
+    toggleKey: 'apuMaster',
+    toggleLabel: 'Toggle APU Master (Sim)',
+    readout: (t) => ({
+      label: 'APU',
+      value: t.apuMaster ? 'AVAIL / RUNNING' : 'OFF',
+      status: t.apuMaster ? 'active' : 'normal',
+    }),
+    sourceIds: ['airbus_public'],
+  },
+  {
+    id: 'ovh-antiice',
+    name: 'Wing & Engine Anti-Ice Panel',
+    shortLabel: 'Anti-Ice',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Routes warm air to wing leading edges and engine inlets to prevent ice buildup in cold, wet clouds.',
+    principle:
+      'Even thin ice roughens the airfoil and adds weight, reducing lift and raising stall speed. Heating critical edges keeps airflow clean.',
+    slangTermId: 'angle-of-attack',
+    tarushiTip:
+      'Clean wings are happy wings. Ice wrecks the airfoil shape before you even notice the extra weight.',
+    toggleKey: 'antiIceOn',
+    toggleLabel: 'Toggle Anti-Ice (Sim)',
+    readout: (t) => ({
+      label: 'ANTI-ICE',
+      value: t.antiIceOn ? 'ON' : 'OFF',
+      status: t.antiIceOn ? 'caution' : 'normal',
+    }),
+    sourceIds: ['faa_phak'],
+  },
+  {
+    id: 'ovh-lights',
+    name: 'Exterior Lights & Seatbelt Signs',
+    shortLabel: 'Lights & Signs',
+    zone: 'overhead',
+    category: 'overhead',
+    purpose: 'Controls navigation, strobe, landing lights, and cabin seatbelt chimes.',
+    principle:
+      'Red (left wingtip), green (right wingtip), and white (tail) nav lights instantly tell other pilots which direction you are heading at night. Bright strobes and landing lights boost visibility near busy airports.',
+    slangTermId: 'pax',
+    tarushiTip:
+      'Red on the left, green on the right—same as boats! And the seatbelt ding is the universal cue for pax to buckle up.',
+    toggleKey: 'landingLights',
+    toggleLabel: 'Toggle Landing Lights (Sim)',
+    readout: (t) => ({
+      label: 'LDG / STROBE',
+      value: `${t.landingLights ? 'ON' : 'OFF'} · ${t.strobeLights ? 'AUTO' : 'OFF'}`,
+      status: t.landingLights ? 'active' : 'normal',
+    }),
+    sourceIds: ['faa_aim'],
+  },
+];
+
+export const COCKPIT_ITEMS_BY_ID: Record<string, CockpitItem> = Object.fromEntries(
+  COCKPIT_ITEMS.map((i) => [i.id, i]),
+);
